@@ -35,8 +35,11 @@ BLOCKERS: list[tuple[str, re.Pattern[str]]] = [
     (
         "consultancy_or_staffing",
         re.compile(
-            r"\b(our client|staffing|talent network|recruitment agency|"
-            r"dedicated teams?|outsourc\w*|nearshore|offshore|consultanc\w*)\b",
+            r"\b(for our client|our client is|our client,|on behalf of our client|"
+            r"staffing agency|talent network|recruitment agency|"
+            r"dedicated teams?|nearshore|offshore|"
+            r"we are (an? )?(outsourcing|staffing|consultancy|recruitment|headhunting)|"
+            r"we're (an? )?(outsourcing|staffing|consultancy|recruitment|headhunting))\b",
             re.I,
         ),
     ),

@@ -13,6 +13,20 @@ def test_consultancy_is_a_blocker():
     assert "consultancy_or_staffing" in names
 
 
+def test_we_are_a_staffing_agency_is_a_blocker():
+    text = "We are an outsourcing company building dedicated teams for clients."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "consultancy_or_staffing" in names
+
+
+def test_asking_agencies_not_to_apply_is_not_a_blocker():
+    text = (
+        "Recruitment agencies, headhunters and outsourcing firms: please don't apply. "
+        "Our clients are developers. We are a product company."
+    )
+    assert rules.find_blockers(text) == []
+
+
 def test_no_relocation_is_not_a_blocker():
     text = "Remote worldwide. No relocation required."
     assert rules.find_blockers(text) == []
