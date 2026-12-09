@@ -32,3 +32,12 @@ def test_verbal_english_is_a_gap_not_a_blocker():
     names = {gap.name for gap in rules.find_gaps(text)}
     assert "verbal_english" in names
     assert rules.find_blockers(text) == []
+
+
+def test_province_residency_is_a_blocker():
+    text = (
+        "This remote role is open only to candidates residing in Alberta, "
+        "British Columbia, Manitoba, Ontario or Quebec."
+    )
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "residency_restriction" in names

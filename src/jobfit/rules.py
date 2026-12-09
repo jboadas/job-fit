@@ -59,6 +59,17 @@ BLOCKERS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
+        "residency_restriction",
+        re.compile(
+            r"\b(open only to (candidates|applicants) (residing|based) in|"
+            r"must (be )?(residing|based|reside) in (the )?(us|united states|canada|uk|"
+            r"united kingdom|europe|eu|alberta|british columbia|manitoba|"
+            r"new brunswick|newfoundland|nova scotia|ontario|prince edward island|"
+            r"saskatchewan|quebec))\b",
+            re.I,
+        ),
+    ),
+    (
         "hybrid_or_onsite",
         re.compile(r"\b(hybrid(?! cloud)|on-?site|in-?office|relocat\w*)\b", re.I),
     ),
