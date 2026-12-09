@@ -17,6 +17,10 @@ backwards: the model does not know your history, and it will happily invent it.
 The result is a score you can argue with, and a list of gaps you can fix or
 avoid.
 
+In RAG terms: retrieval runs over your own profile, the score is computed
+deterministically from the retrieved evidence, and generation is optional and
+constrained to that evidence.
+
 ## Install
 
 ```bash
