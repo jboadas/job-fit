@@ -5,10 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
-from html.parser import HTMLParser
+from html import unescape
 from pathlib import Path
 
 from . import llm
@@ -18,30 +19,37 @@ from .score import score_text
 
 USER_AGENT = "jobfit/0.1 (+https://github.com/jboadas/job-fit)"
 
+ARTICLE_RE = re.compile(r"<article\b[^>]*>(.*?)</article>", re.I | re.S)
+MAIN_RE = re.compile(r"<main\b[^>]*>(.*?)</main>", re.I | re.S)
+BODY_RE = re.compile(r"<body\b[^>]*>(.*?)</body>", re.I | re.S)
+NOISE_RE = re.compile(
+    r"<(script|style|noscript|nav|header|footer|aside|menu)\b[^>]*>"
+    r".*?</\1>",
+    re.I | re.S,
+)
+TAG_RE = re.compile(r"<[^>]+>")
 
-class _TextExtractor(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.parts: list[str] = []
-        self.skip = 0
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in {"script", "style", "noscript"}:
-            self.skip += 1
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"script", "style", "noscript"} and self.skip:
-            self.skip -= 1
-
-    def handle_data(self, data: str) -> None:
-        if not self.skip:
-            self.parts.append(data)
+def _clean(fragment: str) -> str:
+    fragment = NOISE_RE.sub(" ", fragment)
+    fragment = TAG_RE.sub(" ", fragment)
+    return " ".join(unescape(fragment).split())
 
 
 def html_to_text(html: str) -> str:
-    parser = _TextExtractor()
-    parser.feed(html)
-    return " ".join(" ".join(parser.parts).split())
+    """Extract the main text, preferring article/main over page chrome.
+
+    Job boards put navigation and location filters around the posting. Reading
+    the whole body can turn a location menu entry such as "Remote / Hybrid,
+    North Carolina" into a false on-site blocker.
+    """
+    for pattern in (ARTICLE_RE, MAIN_RE, BODY_RE):
+        match = pattern.search(html)
+        if match:
+            text = _clean(match.group(1))
+            if len(text) > 200:
+                return text
+    return _clean(html)
 
 
 def fetch_text(url: str) -> str:

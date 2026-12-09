@@ -38,6 +38,11 @@ From a URL:
 jobfit score --url https://example.com/jobs/senior-python
 ```
 
+The URL extractor prefers the page's `<article>` or `<main>` content and drops
+navigation, headers and footers, so a location menu entry cannot become a false
+on-site blocker. If the description is rendered by JavaScript, paste it into a
+file instead.
+
 From a file or stdin:
 
 ```bash

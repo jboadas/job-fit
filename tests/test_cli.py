@@ -1,9 +1,32 @@
 import json
 from pathlib import Path
 
-from jobfit.cli import main
+from jobfit.cli import html_to_text, main
 
 ROOT = Path(__file__).resolve().parents[1] / "profile.example"
+
+
+def test_html_to_text_ignores_navigation():
+    html = """
+    <html><body>
+      <nav><ul><li role="menuitem">Remote / Hybrid, North Carolina</li></ul></nav>
+      <article>
+        <h1>Senior Python Engineer</h1>
+        <p>Remote worldwide. FastAPI and PostgreSQL.</p>
+      </article>
+    </body></html>
+    """
+    text = html_to_text(html)
+    assert "Senior Python Engineer" in text
+    assert "Hybrid" not in text
+
+
+def test_html_to_text_strips_header_and_footer():
+    html = (
+        "<html><body><header>On-site jobs</header>"
+        "<p>Remote Python role</p><footer>Relocation</footer></body></html>"
+    )
+    assert html_to_text(html) == "Remote Python role"
 
 
 def test_cli_emits_json(capsys):
