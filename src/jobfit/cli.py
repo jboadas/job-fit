@@ -28,12 +28,34 @@ NOISE_RE = re.compile(
     re.I | re.S,
 )
 TAG_RE = re.compile(r"<[^>]+>")
+CONTAINER_RE = re.compile(
+    r'<(div|section|article)\b[^>]*class="[^"]*'
+    r'(?:prose|job-description|jobdescription|job_description|posting|description)'
+    r'[^"]*"[^>]*>',
+    re.I,
+)
 
 
 def _clean(fragment: str) -> str:
     fragment = NOISE_RE.sub(" ", fragment)
     fragment = TAG_RE.sub(" ", fragment)
     return " ".join(unescape(fragment).split())
+
+
+def _container_text(html: str) -> str:
+    """Extract the first description-like container, balancing nested tags."""
+    for match in CONTAINER_RE.finditer(html):
+        tag = match.group(1).lower()
+        start = match.end()
+        depth = 1
+        for token in re.finditer(rf"<{tag}\b|</{tag}>", html[start:], re.I):
+            depth += -1 if token.group(0).startswith("</") else 1
+            if depth == 0:
+                text = _clean(html[start : start + token.start()])
+                if len(text) > 40:
+                    return text
+                break
+    return ""
 
 
 def html_to_text(html: str) -> str:
@@ -43,12 +65,20 @@ def html_to_text(html: str) -> str:
     the whole body can turn a location menu entry such as "Remote / Hybrid,
     North Carolina" into a false on-site blocker.
     """
-    for pattern in (ARTICLE_RE, MAIN_RE, BODY_RE):
+    for pattern in (ARTICLE_RE, MAIN_RE):
         match = pattern.search(html)
         if match:
             text = _clean(match.group(1))
             if len(text) > 200:
                 return text
+    text = _container_text(html)
+    if text:
+        return text
+    match = BODY_RE.search(html)
+    if match:
+        text = _clean(match.group(1))
+        if len(text) > 200:
+            return text
     return _clean(html)
 
 

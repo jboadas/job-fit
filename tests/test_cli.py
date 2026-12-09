@@ -29,6 +29,23 @@ def test_html_to_text_strips_header_and_footer():
     assert html_to_text(html) == "Remote Python role"
 
 
+def test_html_to_text_extracts_description_container():
+    html = """
+    <body>
+      <div class="related">Terraform Kubernetes Rust</div>
+      <div class="prose job-description">
+        <p>Senior Python Engineer. Remote worldwide.</p>
+        <div><p>FastAPI and PostgreSQL.</p></div>
+      </div>
+      <div class="related">TypeScript React</div>
+    </body>
+    """
+    text = html_to_text(html)
+    assert "Senior Python Engineer" in text
+    assert "Terraform" not in text
+    assert "TypeScript" not in text
+
+
 def test_cli_emits_json(capsys):
     code = main(
         [
