@@ -48,6 +48,18 @@ def test_verbal_english_is_a_gap_not_a_blocker():
     assert rules.find_blockers(text) == []
 
 
+def test_fluent_in_asyncio_is_not_an_english_gap():
+    text = "Senior Python engineer. You are fluent in asyncio and care about API design."
+    names = {gap.name for gap in rules.find_gaps(text)}
+    assert "verbal_english" not in names
+
+
+def test_english_fluency_is_a_gap():
+    text = "Senior Python engineer. English fluency is required for this remote role."
+    names = {gap.name for gap in rules.find_gaps(text)}
+    assert "verbal_english" in names
+
+
 def test_province_residency_is_a_blocker():
     text = (
         "This remote role is open only to candidates residing in Alberta, "

@@ -127,7 +127,17 @@ SIGNALS: list[tuple[str, int, re.Pattern[str]]] = [
 
 # (name, weight, pattern)
 GAPS: list[tuple[str, int, re.Pattern[str]]] = [
-    ("verbal_english", 8, re.compile(r"\b(fluent|fluency|verbal|spoken english)\b", re.I)),
+    (
+        "verbal_english",
+        8,
+        re.compile(
+            r"\b(fluent|fluency)\s+(in\s+)?(spoken\s+|written\s+|verbal\s+)?english\b|"
+            r"\benglish\s+(fluency|fluent)\b|"
+            r"\b(verbal|spoken)\s+english\b|"
+            r"\bfluent\s+(spoken|verbal)\s+english\b",
+            re.I,
+        ),
+    ),
     (
         "us_company_experience",
         10,
