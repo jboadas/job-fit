@@ -46,3 +46,13 @@ def test_kubernetes_is_reported_as_gap():
     result = score_text(text, load_corpus(ROOT))
     kubernetes = [item for item in result.evidence if item.requirement == "Kubernetes"]
     assert kubernetes and kubernetes[0].status == "gap"
+
+
+def test_rag_is_covered_by_retrieval_evidence():
+    text = (
+        "Senior Python engineer, remote. Build a RAG pipeline with "
+        "retrieval-augmented generation."
+    )
+    result = score_text(text, load_corpus(ROOT))
+    rag = [item for item in result.evidence if item.requirement == "RAG"]
+    assert rag and rag[0].status == "covered"

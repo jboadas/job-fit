@@ -16,7 +16,7 @@ from typing import Iterable, Protocol
 
 from .corpus import Chunk
 
-TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#._-]*")
+TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#._]*")
 
 STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has",
@@ -40,6 +40,7 @@ SYNONYMS = {
     "agents": "agent",
     "agentic": "agent",
     "pipelines": "pipeline",
+    "rag": "retrieval",
 }
 
 

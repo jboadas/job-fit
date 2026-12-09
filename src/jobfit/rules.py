@@ -176,6 +176,7 @@ REQUIREMENTS: list[tuple[str, re.Pattern[str]]] = [
     ("OCR", re.compile(r"\bocr\b", re.I)),
     ("data pipelines", re.compile(r"\b(etl|data pipelines?)\b", re.I)),
     ("LLM agents", re.compile(r"\b(llms?|agentic|agents?|orchestration)\b", re.I)),
+    ("RAG", re.compile(r"\b(rag|retrieval[- ]augmented)\b", re.I)),
     ("English fluency", re.compile(r"\b(fluent|verbal|spoken english)\b", re.I)),
     ("banking", re.compile(r"\bbank\w*\b", re.I)),
     ("aviation", re.compile(r"\b(aviation|airline\w*)\b", re.I)),
