@@ -1,0 +1,13 @@
+Senior Back End Python Engineer (Remote, Worldwide)
+
+We are looking for a senior Python engineer to build and operate backend
+services and data pipelines. You will work with FastAPI, PostgreSQL, Redis and
+Docker on Linux, and integrate AWS services such as Lambda, S3 and DynamoDB via
+boto3. Experience with record linkage, data cleaning and OCR is a plus.
+
+Requirements:
+- 7+ years of Python backend experience.
+- Strong SQL and PostgreSQL.
+- Remote, async-first team. No relocation required.
+- Fluent verbal English is required for daily standups.
+- Nice to have: Kubernetes, Terraform, GraphQL.

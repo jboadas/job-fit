@@ -1,0 +1,34 @@
+from jobfit import rules
+
+
+def test_us_only_is_a_blocker():
+    text = "Senior Python Engineer. Remote, US only. W2."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "us_work_authorization" in names
+
+
+def test_consultancy_is_a_blocker():
+    text = "Our client is looking for a Python engineer. Staffing agency."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "consultancy_or_staffing" in names
+
+
+def test_no_relocation_is_not_a_blocker():
+    text = "Remote worldwide. No relocation required."
+    assert rules.find_blockers(text) == []
+
+
+def test_strong_python_posting_scores_high():
+    text = (
+        "Senior Python engineer. FastAPI, PostgreSQL, Linux, remote worldwide, "
+        "AWS Lambda, Docker, banking. Record linkage a plus."
+    )
+    total = sum(signal.weight for signal in rules.find_signals(text))
+    assert total >= 70
+
+
+def test_verbal_english_is_a_gap_not_a_blocker():
+    text = "Senior Python engineer, remote. Fluent verbal English required."
+    names = {gap.name for gap in rules.find_gaps(text)}
+    assert "verbal_english" in names
+    assert rules.find_blockers(text) == []
