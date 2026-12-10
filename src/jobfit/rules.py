@@ -30,6 +30,37 @@ class Gap:
     evidence: str
 
 
+# An explicit degree requirement is a hard discard: the profile has university
+# studies but no degree and never claims one. "Preferred", "a plus" and
+# "or equivalent experience" are not requirements.
+DEGREE_REQUIREMENT = re.compile(
+    r"""
+    (?:
+        \b(?:bs|b\.s\.|bsc|b\.sc\.|bachelor'?s?)\s*(?:or|/|,)\s*
+        (?:ms|m\.s\.|msc|m\.sc\.|master'?s?)?\s*(?:degree\s+)?in\b
+      | \b(?:bs|b\.s\.|bsc|ms|m\.s\.|msc|phd|ph\.d\.)\s+(?:degree\s+)?in\s+
+        (?:computer|computing|engineering|science|software|mathematics|math|
+           statistics|physics|related|technical|information)\b
+      | \b(?:bachelor'?s?|master'?s?)\s+degree\s+in\b
+      | \b(?:bachelor|master)\s+of\s+(?:science|arts|engineering)\b
+      | \b(?:bachelor'?s?|master'?s?|undergraduate|advanced|university|college|
+           four[- ]year|4[- ]year)\s+degree\b
+      | \bdegree\s+(?:is\s+)?(?:required|mandatory)\b
+      | \b(?:must|required\s+to)\s+(?:have|hold|possess)\s+(?:a|an)\s+
+        [^.]{0,40}?\bdegree\b
+      | \brequires?\s+(?:a|an)\s+[^.]{0,40}?\bdegree\b
+    )
+    """,
+    re.I | re.X,
+)
+DEGREE_SOFTENER = re.compile(
+    r"\b(or equivalent|equivalent experience|preferred|a plus|nice to have|"
+    r"not required|no degree|desirable|"
+    r"or\s+(?:a\s+|an\s+)?(?:equivalent|comparable|similar|compelling|alternative|"
+    r"demonstrable|practical|relevant|strong|other)\b)",
+    re.I,
+)
+
 # (name, pattern)
 BLOCKERS: list[tuple[str, re.Pattern[str]]] = [
     (
@@ -214,6 +245,15 @@ def _negated(text: str, start: int) -> bool:
     return bool(NEGATION_RE.search(text[max(0, start - 25) : start]))
 
 
+def _degree_blocker(text: str) -> Blocker | None:
+    for match in DEGREE_REQUIREMENT.finditer(text):
+        window = text[max(0, match.start() - 140) : match.end() + 140]
+        if DEGREE_SOFTENER.search(window):
+            continue
+        return Blocker("degree_required", match.group(0).strip())
+    return None
+
+
 def find_blockers(text: str) -> list[Blocker]:
     found: list[Blocker] = []
     for name, pattern in BLOCKERS:
@@ -222,6 +262,9 @@ def find_blockers(text: str) -> list[Blocker]:
                 continue
             found.append(Blocker(name, match.group(0).strip()))
             break
+    degree = _degree_blocker(text)
+    if degree:
+        found.append(degree)
     return found
 
 

@@ -67,3 +67,53 @@ def test_province_residency_is_a_blocker():
     )
     names = {blocker.name for blocker in rules.find_blockers(text)}
     assert "residency_restriction" in names
+
+
+def test_degree_requirement_is_a_blocker():
+    text = (
+        "Required Qualifications: BS or MS in Computer Science, Engineering, "
+        "or related technical field."
+    )
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "degree_required" in names
+
+
+def test_degree_preferred_is_not_a_blocker():
+    text = "Bachelor's degree in Computer Science preferred."
+    assert rules.find_blockers(text) == []
+
+
+def test_degree_or_equivalent_experience_is_not_a_blocker():
+    text = "Degree in Computer Science or equivalent experience."
+    assert rules.find_blockers(text) == []
+
+
+def test_no_degree_required_is_not_a_blocker():
+    text = "No degree required. Python, PostgreSQL and Linux."
+    assert rules.find_blockers(text) == []
+
+
+def test_must_hold_a_masters_degree_is_a_blocker():
+    text = "You must hold a master's degree in a technical field."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "degree_required" in names
+
+
+def test_degree_or_compelling_narrative_is_not_a_blocker():
+    text = (
+        "Undergraduate degree in a technical subject or a compelling narrative "
+        "about your alternative chosen path."
+    )
+    assert rules.find_blockers(text) == []
+
+
+def test_bs_or_ms_in_computer_science_is_still_a_blocker():
+    text = "BS or MS in Computer Science."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "degree_required" in names
+
+
+def test_bachelor_of_science_is_a_blocker():
+    text = "Bachelors degree in Computer Science or Bachelor of Science in Engineering."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "degree_required" in names
