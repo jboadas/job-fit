@@ -53,11 +53,30 @@ DEGREE_REQUIREMENT = re.compile(
     """,
     re.I | re.X,
 )
-DEGREE_SOFTENER = re.compile(
+REQUIREMENT_SOFTENER = re.compile(
     r"\b(or equivalent|equivalent experience|preferred|a plus|nice to have|"
     r"not required|no degree|desirable|"
     r"or\s+(?:a\s+|an\s+)?(?:equivalent|comparable|similar|compelling|alternative|"
     r"demonstrable|practical|relevant|strong|other)\b)",
+    re.I,
+)
+
+# Role families the profile cannot claim: 20+ years as a backend/data/Linux
+# engineer, never as a scientist, PM or QA. Only a role named after an
+# explicit "N+ years as a ..." requirement is blocked; an unknown family is
+# left alone so a new title does not become a silent discard.
+UNCOVERED_ROLES = (
+    r"(?:data\s+scien\w*|applied\s+scientist|research\s+scientist|"
+    r"(?:machine[- ]learning|ml)\s+engineer|"
+    r"front[- ]?end\s+(?:engineer|developer)|"
+    r"mobile\s+(?:engineer|developer)|ios\s+(?:engineer|developer)|"
+    r"android\s+(?:engineer|developer)|qa\s+(?:engineer|analyst)|"
+    r"test\s+engineer|product\s+manager|sales\s+engineer)"
+)
+YEARS_IN_UNCOVERED_ROLE = re.compile(
+    rf"\b\d{{1,2}}\s*\+?\s*(?:years?|yrs?)\b[^.]{{0,80}}?"
+    rf"\b(?:as|working\s+as|of\s+experience\s+(?:as|in)|experience\s+(?:as|in))\s+"
+    rf"(?:a|an|our)?\s*{UNCOVERED_ROLES}\b",
     re.I,
 )
 
@@ -178,6 +197,21 @@ GAPS: list[tuple[str, int, re.Pattern[str]]] = [
             re.I,
         ),
     ),
+    ("snowflake", 3, re.compile(r"\bsnowflake\b", re.I)),
+    ("dbt", 3, re.compile(r"\bdbt\b", re.I)),
+    (
+        "ab_testing",
+        4,
+        re.compile(r"\b(?:a/b test(?:s|ing)?|split test(?:s|ing)?|experimentation)\b", re.I),
+    ),
+    ("bayesian", 3, re.compile(r"\bbayesian\b", re.I)),
+    (
+        "predictive_modeling",
+        5,
+        re.compile(r"\b(?:predictive|descriptive) models?\b", re.I),
+    ),
+    ("forecasting", 4, re.compile(r"\bforecast\w*\b", re.I)),
+    ("statistics", 4, re.compile(r"\bstatistic(?:s|al)\b", re.I)),
     ("terraform", 5, re.compile(r"\bterraform\b", re.I)),
     ("kubernetes", 4, re.compile(r"\b(kubernetes|k8s|eks)\b", re.I)),
     ("polars", 3, re.compile(r"\bpolars\b", re.I)),
@@ -248,9 +282,18 @@ def _negated(text: str, start: int) -> bool:
 def _degree_blocker(text: str) -> Blocker | None:
     for match in DEGREE_REQUIREMENT.finditer(text):
         window = text[max(0, match.start() - 140) : match.end() + 140]
-        if DEGREE_SOFTENER.search(window):
+        if REQUIREMENT_SOFTENER.search(window):
             continue
         return Blocker("degree_required", match.group(0).strip())
+    return None
+
+
+def _role_experience_blocker(text: str) -> Blocker | None:
+    for match in YEARS_IN_UNCOVERED_ROLE.finditer(text):
+        window = text[max(0, match.start() - 140) : match.end() + 140]
+        if REQUIREMENT_SOFTENER.search(window):
+            continue
+        return Blocker("role_experience", match.group(0).strip())
     return None
 
 
@@ -265,6 +308,9 @@ def find_blockers(text: str) -> list[Blocker]:
     degree = _degree_blocker(text)
     if degree:
         found.append(degree)
+    role = _role_experience_blocker(text)
+    if role:
+        found.append(role)
     return found
 
 

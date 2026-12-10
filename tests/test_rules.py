@@ -117,3 +117,43 @@ def test_bachelor_of_science_is_a_blocker():
     text = "Bachelors degree in Computer Science or Bachelor of Science in Engineering."
     names = {blocker.name for blocker in rules.find_blockers(text)}
     assert "degree_required" in names
+
+
+def test_years_as_data_scientist_is_a_blocker():
+    text = "5+ years of experience working as a Data Scientist."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "role_experience" in names
+
+
+def test_years_in_data_science_is_a_blocker():
+    text = "5+ years of experience in data science."
+    names = {blocker.name for blocker in rules.find_blockers(text)}
+    assert "role_experience" in names
+
+
+def test_years_as_backend_engineer_is_not_a_blocker():
+    text = "5+ years of experience as a Backend Engineer."
+    assert rules.find_blockers(text) == []
+
+
+def test_years_as_data_scientist_or_equivalent_is_not_a_blocker():
+    text = "5+ years of experience as a Data Scientist or equivalent experience."
+    assert rules.find_blockers(text) == []
+
+
+def test_years_without_a_role_is_not_a_blocker():
+    text = "5+ years of experience with Python and PostgreSQL."
+    assert rules.find_blockers(text) == []
+
+
+def test_data_science_stack_is_reported_as_gaps():
+    text = "Snowflake, dbt, A/B testing, Bayesian statistics and predictive models."
+    names = {gap.name for gap in rules.find_gaps(text)}
+    assert {
+        "snowflake",
+        "dbt",
+        "ab_testing",
+        "bayesian",
+        "statistics",
+        "predictive_modeling",
+    } <= names

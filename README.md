@@ -116,15 +116,17 @@ match can be checked.
 
 Hard blockers are things that make a posting impossible, not merely hard:
 talent intermediaries, US/Canada/UK/EU residency or work permits, hybrid or
-on-site work, relocation, junior or internship roles, and explicit degree
-requirements (`BS/MS in`, `bachelor's degree required`). A posting that offers
-an alternative in writing (`or equivalent experience`, `or a compelling
-narrative`) is not blocked.
+on-site work, relocation, junior or internship roles, explicit degree
+requirements (`BS/MS in`, `bachelor's degree required`), and years in a role the
+profile cannot claim (`5+ years as a Data Scientist`, `2+ years as a Product
+Manager`). A posting that offers an alternative in writing (`or equivalent
+experience`, `or a compelling narrative`) is not blocked.
 
 Gaps are things you do not have and should not claim: Terraform, Kubernetes,
 RDS/Aurora, Polars, GraphQL, Elixir, Rust, React, TypeScript, Go, PHP, .NET,
-Scala, Salesforce, strict TDD, and spoken English fluency. They reduce the
-score but do not silently disqualify a posting.
+Scala, Salesforce, Snowflake, dbt, A/B testing, Bayesian statistics,
+forecasting, predictive modelling, strict TDD, and spoken English fluency. They
+reduce the score but do not silently disqualify a posting.
 
 All rules live in `src/jobfit/rules.py`. They are regexes on purpose: short,
 readable, and easy to correct when they are wrong.
