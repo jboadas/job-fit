@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from typing import Iterable, Protocol
@@ -36,17 +37,54 @@ SYNONYMS = {
     "dedupe": "deduplication",
     "dedup": "deduplication",
     "deduplicating": "deduplication",
+    "deduplicacion": "deduplication",
     "llms": "llm",
     "agents": "agent",
     "agentic": "agent",
+    "agentes": "agent",
+    "multiagente": "agent",
     "pipelines": "pipeline",
     "rag": "retrieval",
+    "remoto": "remote",
+    "remota": "remote",
+    "teletrabajo": "remote",
+    "asincrono": "async",
+    "asincrona": "async",
+    "asynchronous": "async",
+    "datos": "data",
+    "limpieza": "cleaning",
+    "calidad": "quality",
+    "pruebas": "testing",
+    "prueba": "testing",
+    "automatizadas": "automated",
+    "automatizados": "automated",
+    "automatizacion": "automation",
+    "seguridad": "security",
+    "despliegue": "deployment",
+    "despliegues": "deployment",
+    "monitoreo": "monitoring",
+    "orquestacion": "orchestration",
+    "banca": "banking",
+    "bancaria": "banking",
+    "bancario": "banking",
+    "financiero": "financial",
+    "financiera": "financial",
+    "aviacion": "aviation",
+    "pagos": "payments",
+    "redes": "networking",
+    "servidores": "linux",
 }
+
+
+def _strip_accents(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
 def tokenize(text: str) -> list[str]:
     tokens: list[str] = []
-    for raw in TOKEN_RE.findall(text.lower()):
+    for raw in TOKEN_RE.findall(_strip_accents(text).lower()):
+        raw = raw.rstrip(".")
         token = SYNONYMS.get(raw, raw)
         if token in STOPWORDS or len(token) < 2:
             continue

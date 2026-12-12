@@ -56,3 +56,70 @@ def test_rag_is_covered_by_retrieval_evidence():
     result = score_text(text, load_corpus(ROOT))
     rag = [item for item in result.evidence if item.requirement == "RAG"]
     assert rag and rag[0].status == "covered"
+
+
+def test_vanilla_js_is_covered_while_react_and_typescript_stay_gaps(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Skills\n\n- Frontend: vanilla JavaScript, HTML, CSS.\n",
+        encoding="utf-8",
+    )
+    text = "Full-Stack Engineer. JavaScript, HTML5, CSS3, React and TypeScript."
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    assert by_req["JavaScript"] == "covered"
+    assert by_req["HTML"] == "covered"
+    assert by_req["CSS"] == "covered"
+    assert by_req["React"] == "gap"
+    assert by_req["TypeScript"] == "gap"
+
+
+def test_async_role_scores_higher_than_client_facing_verbal_role():
+    corpus = load_corpus(ROOT)
+    async_job = (
+        "Senior Python engineer. FastAPI, PostgreSQL, Linux, Docker, remote worldwide. "
+        "Async-first team, written communication, take-home test."
+    )
+    sync_job = (
+        "Senior Python Solution Engineer. FastAPI, PostgreSQL, Linux, Docker, remote worldwide. "
+        "Customer-facing with strong written and verbal communication."
+    )
+    async_res = score_text(async_job, corpus)
+    sync_res = score_text(sync_job, corpus)
+    assert async_res.score > sync_res.score
+    assert async_res.verdict == "APPLY"
+    assert sync_res.verdict == "MAYBE"
+
+
+def test_video_screen_penalizes_score_and_caps_apply_at_maybe():
+    corpus = load_corpus(ROOT)
+    base_job = (
+        "Senior Python engineer. FastAPI, PostgreSQL, Linux, remote worldwide, "
+        "AWS Lambda, Docker, async-first team."
+    )
+    video_job = base_job + " Record and upload a 5-minute facecam video."
+    base_res = score_text(base_job, corpus)
+    video_res = score_text(video_job, corpus)
+    assert base_res.verdict == "APPLY"
+    assert base_res.score - video_res.score == 15
+    assert video_res.verdict == "MAYBE"
+    assert "video/facecam" in video_res.summary
+
+
+def test_spanish_jobs_score_apply_maybe_and_blocked():
+    corpus = load_corpus(ROOT)
+    good_es = (
+        "Ingeniero Senior Backend Python (FastAPI, PostgreSQL, Linux, Docker). "
+        "Trabajo 100% remoto, cultura asíncrona, comunicación escrita, limpieza de datos y pruebas automatizadas."
+    )
+    oral_es = good_es + " Nivel de inglés B2 conversacional y demos en vivo."
+    consultancy_es = good_es + " Somos una consultora de tecnología con outsourcing TI."
+    good_res = score_text(good_es, corpus)
+    oral_res = score_text(oral_es, corpus)
+    cons_res = score_text(consultancy_es, corpus)
+    assert good_res.verdict == "APPLY" and good_res.score >= 70
+    assert oral_res.verdict == "MAYBE" and "verbal_english" in {g.name for g in oral_res.gaps}
+    assert cons_res.verdict == "SKIP" and cons_res.score == 0
+
+

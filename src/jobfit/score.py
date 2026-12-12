@@ -114,6 +114,12 @@ def _best(hits: list) -> object:
     )[0]
 
 
+CAP_GAPS = {
+    "verbal_english": "Spoken English is still in progress, so APPLY is capped at MAYBE.",
+    "video_screen": "Requires a recorded video/facecam screen, so APPLY is capped at MAYBE.",
+}
+
+
 def _summary(
     score: int,
     verdict: str,
@@ -130,11 +136,8 @@ def _summary(
 
     top = sorted(signals, key=lambda signal: signal.weight, reverse=True)[:3]
     strengths = ", ".join(signal.name for signal in top) or "no strong signals"
-    note = ""
-    if any(gap.name == "verbal_english" for gap in gaps):
-        note = (
-            " Spoken English is still in progress, so APPLY is capped at MAYBE."
-        )
+    notes = [CAP_GAPS[gap.name] for gap in gaps if gap.name in CAP_GAPS]
+    note = (" " + " ".join(notes)) if notes else ""
     if gaps:
         weak = ", ".join(gap.name for gap in gaps)
         return (
@@ -163,9 +166,9 @@ def score_text(text: str, chunks: Iterable[Chunk]) -> Result:
     else:
         verdict = "SKIP"
 
-    # Spoken English is a known limitation, not a detail. Never let a posting
-    # that demands verbal fluency reach APPLY.
-    if verdict == "APPLY" and any(gap.name == "verbal_english" for gap in gaps):
+    # Both spoken English and recorded video/facecam screens expose hiring
+    # friction points before code review. Never let them reach APPLY.
+    if verdict == "APPLY" and any(gap.name in CAP_GAPS for gap in gaps):
         verdict = "MAYBE"
 
     return Result(

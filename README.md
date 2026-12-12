@@ -111,7 +111,7 @@ match can be checked.
 | Hard blocker | Score forced to 0, verdict `SKIP` |
 | Signal | Adds its weight (Python backend +22, data quality +18, remote +12, ...) |
 | Gap | Subtracts its weight (Terraform -5, Kubernetes -4, ...) |
-| `verbal_english` | Caps `APPLY` at `MAYBE` |
+| `verbal_english` / `video_screen` | Caps `APPLY` at `MAYBE` |
 | Verdict | `APPLY` at 70+, `MAYBE` at 45+, otherwise `SKIP` |
 
 Hard blockers are things that make a posting impossible, not merely hard:
@@ -125,8 +125,9 @@ experience`, `or a compelling narrative`) is not blocked.
 Gaps are things you do not have and should not claim: Terraform, Kubernetes,
 RDS/Aurora, Polars, GraphQL, Elixir, Rust, React, TypeScript, Go, PHP, .NET,
 Scala, Salesforce, Snowflake, dbt, A/B testing, Bayesian statistics,
-forecasting, predictive modelling, strict TDD, and spoken English fluency. They
-reduce the score but do not silently disqualify a posting.
+forecasting, predictive modelling, strict TDD, spoken English fluency, and
+recorded video/facecam screens. They reduce the score but do not silently
+disqualify a posting.
 
 All rules live in `src/jobfit/rules.py`. They are regexes on purpose: short,
 readable, and easy to correct when they are wrong.

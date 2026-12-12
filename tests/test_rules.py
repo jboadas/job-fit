@@ -157,3 +157,82 @@ def test_data_science_stack_is_reported_as_gaps():
         "statistics",
         "predictive_modeling",
     } <= names
+
+
+def test_vanilla_javascript_is_a_signal_without_matching_java():
+    js_signals = {s.name for s in rules.find_signals("Python, vanilla JavaScript, HTML5, CSS3.")}
+    java_signals = {s.name for s in rules.find_signals("Senior Java and PostgreSQL engineer.")}
+    assert "frontend_js" in js_signals
+    assert "frontend_js" not in java_signals
+
+
+def test_years_as_frontend_engineer_is_not_blocked_and_react_ts_remain_gaps():
+    text = "5+ years of experience as a Frontend Engineer with React and TypeScript."
+    assert rules.find_blockers(text) == []
+    gap_names = {gap.name for gap in rules.find_gaps(text)}
+    assert {"react", "typescript"} <= gap_names
+
+
+def test_async_first_rewards_async_culture_not_asynchronous_apis():
+    async_culture = {s.name for s in rules.find_signals("Async-first team, written communication, take-home exercise.")}
+    api_only = {s.name for s in rules.find_signals("Build asynchronous APIs with FastAPI and asyncio.")}
+    assert "async_first" in async_culture
+    assert "async_first" not in api_only
+
+
+def test_verbal_communication_and_client_facing_sync_gaps():
+    text = "Solution Engineer. Customer-facing role with strong written and verbal communication skills."
+    gap_names = {gap.name for gap in rules.find_gaps(text)}
+    assert {"verbal_english", "client_facing_sync"} <= gap_names
+
+
+def test_video_screen_detects_loom_facecam_and_recorded_video():
+    evaboot_like = "Record and upload a video: facecam + screensharing, unedited, 5 minutes."
+    loom_like = "Please send a 2-minute Loom video intro with your application."
+    assert "video_screen" in {g.name for g in rules.find_gaps(evaboot_like)}
+    assert "video_screen" in {g.name for g in rules.find_gaps(loom_like)}
+
+
+def test_video_product_work_and_negated_video_are_not_penalized():
+    product_work = "Build pipelines for short-form videos and video streaming using FFmpeg."
+    negated = "Async written process: no video introduction required."
+    assert "video_screen" not in {g.name for g in rules.find_gaps(product_work)}
+    assert "video_screen" not in {g.name for g in rules.find_gaps(negated)}
+
+
+def test_spanish_degree_and_equivalent_softener():
+    strict_text = "Formación en Ingeniería en Informática o carrera afín."
+    soft_text = "Formación en Ingeniería Informática o experiencia equivalente en producción."
+    assert "degree_required" in {b.name for b in rules.find_blockers(strict_text)}
+    assert "degree_required" not in {b.name for b in rules.find_blockers(soft_text)}
+
+
+def test_spanish_consultancy_residency_and_good_practices_precision():
+    consultancy = "Somos una consultora de tecnología con proyectos de outsourcing TI."
+    spain_remote = "Trabajo 100% remoto desde España. Imprescindible residir en España."
+    good_practices = "Buscamos Senior Python Backend. Aplicamos buenas prácticas de desarrollo y sin trabajo presencial."
+    assert "consultancy_or_staffing" in {b.name for b in rules.find_blockers(consultancy)}
+    assert "eu_uk_ca_work_authorization" in {b.name for b in rules.find_blockers(spain_remote)}
+    assert rules.find_blockers(good_practices) == []
+
+
+def test_spanish_verbal_english_async_and_data_quality_rules():
+    conversational = "Inglés conversacional B2 o superior indispensable. Reuniones diarias."
+    reading_only = "Buen manejo de inglés, sobre todo en lectura de documentación técnica."
+    async_spanish = "Trabajo asíncrono, comunicación escrita, limpieza de datos y pruebas automatizadas."
+    assert {"verbal_english", "client_facing_sync"} <= {g.name for g in rules.find_gaps(conversational)}
+    assert "verbal_english" not in {g.name for g in rules.find_gaps(reading_only)}
+    assert {"async_first", "data_quality", "docker_ci"} <= {
+        s.name for s in rules.find_signals(async_spanish)
+    }
+
+
+def test_dotnet_slash_separator_and_cefr_verbal_vs_written_english():
+    stack_gaps = {g.name for g in rules.find_gaps("Angular, C#/.NET, and Python.")}
+    cefr_verbal = {g.name for g in rules.find_gaps("Advanced English proficiency (CEFR C1 or higher).")}
+    written_only = {g.name for g in rules.find_gaps("Very strong written English (C1 or C2). We write things down.")}
+    assert "dotnet" in stack_gaps
+    assert "verbal_english" in cefr_verbal
+    assert "verbal_english" not in written_only
+
+

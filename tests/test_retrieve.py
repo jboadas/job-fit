@@ -24,3 +24,24 @@ def test_postgres_ranks_the_skills_or_experience():
     results = BM25(chunks).search("PostgreSQL", top_k=3)
     assert results
     assert any("postgres" in result.chunk.text.lower() for result in results)
+
+
+def test_trailing_period_does_not_break_term_matching(tmp_path):
+    (tmp_path / "profile.md").write_text(
+        "## Skills\n\n- Frontend: vanilla JavaScript, HTML, CSS.\n",
+        encoding="utf-8",
+    )
+    results = BM25(load_corpus(tmp_path)).search("CSS", top_k=3)
+    assert results
+    assert "CSS" in results[0].chunk.text
+
+
+def test_spanish_accents_and_synonyms_retrieve_english_evidence():
+    chunks = load_corpus(ROOT)
+    results = BM25(chunks).search(
+        "Limpieza de datos y deduplicación asíncrona con pruebas automatizadas.",
+        top_k=3,
+    )
+    assert results
+    assert any("deduplication" in r.chunk.text.lower() or "data cleaning" in r.chunk.text.lower() for r in results)
+
