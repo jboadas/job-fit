@@ -160,3 +160,21 @@ def test_portfolio_lab_evidence_covers_pgvector_and_hybrid_search(tmp_path):
     assert by_req["SQLAlchemy"] == "covered"
     assert by_req["Alembic"] == "covered"
     assert by_req["hybrid search"] == "covered"
+
+
+def test_portfolio_lab_evidence_covers_observability_stack(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Portfolio evidence (labs, not production)\n\n"
+        "- otel-grafana-stack: FastAPI + OpenTelemetry routed through an OTel "
+        "Collector to Tempo, Prometheus and Loki; Grafana dashboard as code.\n",
+        encoding="utf-8",
+    )
+    text = "Observability engineer. OpenTelemetry, Prometheus, Grafana, Loki and distributed tracing."
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    assert by_req["OpenTelemetry"] == "covered"
+    assert by_req["Prometheus"] == "covered"
+    assert by_req["Grafana"] == "covered"
+    assert by_req["Loki"] == "covered"

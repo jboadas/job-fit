@@ -257,3 +257,10 @@ def test_hybrid_search_is_not_an_onsite_blocker():
     assert "hybrid_or_onsite" not in {b.name for b in rules.find_blockers(english)}
     assert "hybrid_or_onsite" not in {b.name for b in rules.find_blockers(spanish)}
     assert "hybrid_or_onsite" in {b.name for b in rules.find_blockers(onsite)}
+
+
+def test_opentelemetry_grafana_and_tracing_are_requirements():
+    text = "OpenTelemetry, Prometheus, Grafana, Loki and distributed tracing."
+    assert {"OpenTelemetry", "Prometheus", "Grafana", "Loki", "distributed tracing"} <= set(
+        rules.detect_requirements(text)
+    )
