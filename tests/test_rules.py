@@ -241,3 +241,10 @@ def test_rabbitmq_and_testcontainers_are_recognized_requirements():
     assert {"RabbitMQ", "Testcontainers"} <= set(rules.detect_requirements(text))
 
 
+
+
+def test_pgvector_sqlalchemy_alembic_and_hybrid_search_are_requirements():
+    text = "PostgreSQL with pgvector, SQLAlchemy 2.0, Alembic and hybrid search."
+    assert {"pgvector", "SQLAlchemy", "Alembic", "hybrid search"} <= set(
+        rules.detect_requirements(text)
+    )

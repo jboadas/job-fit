@@ -139,3 +139,24 @@ def test_portfolio_lab_evidence_covers_rabbitmq_and_testcontainers(tmp_path):
     assert by_req["Testcontainers"] == "covered"
 
 
+
+
+def test_portfolio_lab_evidence_covers_pgvector_and_hybrid_search(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Portfolio evidence (labs, not production)\n\n"
+        "- hybrid-pgvector-search: FastAPI + SQLAlchemy 2.0 async + Alembic on "
+        "PostgreSQL/pgvector; hybrid retrieval with Reciprocal Rank Fusion.\n",
+        encoding="utf-8",
+    )
+    text = (
+        "Python engineer. PostgreSQL with pgvector, SQLAlchemy, Alembic "
+        "and hybrid search."
+    )
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    assert by_req["pgvector"] == "covered"
+    assert by_req["SQLAlchemy"] == "covered"
+    assert by_req["Alembic"] == "covered"
+    assert by_req["hybrid search"] == "covered"
