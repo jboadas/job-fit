@@ -264,3 +264,10 @@ def test_opentelemetry_grafana_and_tracing_are_requirements():
     assert {"OpenTelemetry", "Prometheus", "Grafana", "Loki", "distributed tracing"} <= set(
         rules.detect_requirements(text)
     )
+
+
+def test_helm_and_localstack_are_recognized_requirements():
+    text = "Terraform, Helm, LocalStack, Kubernetes and Docker."
+    assert {"Terraform", "Helm", "LocalStack", "Kubernetes"} <= set(
+        rules.detect_requirements(text)
+    )

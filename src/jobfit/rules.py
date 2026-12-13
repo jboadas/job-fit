@@ -419,6 +419,8 @@ REQUIREMENTS: list[tuple[str, re.Pattern[str]]] = [
     ("Testcontainers", re.compile(r"\btestcontainers\b", re.I)),
     ("Kubernetes", re.compile(r"\b(kubernetes|k8s|eks)\b", re.I)),
     ("Terraform", re.compile(r"\bterraform\b", re.I)),
+    ("Helm", re.compile(r"\bhelm\b", re.I)),
+    ("LocalStack", re.compile(r"\blocalstack\b", re.I)),
     ("Polars", re.compile(r"\bpolars\b", re.I)),
     ("GraphQL", re.compile(r"\bgraphql\b", re.I)),
     ("record linkage", re.compile(r"\b(record linkage|entity resolution|dedup\w*|deduplicaci[oó]n|resoluci[oó]n de entidades)\b", re.I)),

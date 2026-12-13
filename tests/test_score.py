@@ -178,3 +178,23 @@ def test_portfolio_lab_evidence_covers_observability_stack(tmp_path):
     assert by_req["Prometheus"] == "covered"
     assert by_req["Grafana"] == "covered"
     assert by_req["Loki"] == "covered"
+
+
+def test_portfolio_lab_evidence_covers_helm_but_keeps_terraform_gap(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Portfolio evidence (labs, not production)\n\n"
+        "- k8s-terraform-blueprint: Terraform against LocalStack, a kind "
+        "(Kubernetes in Docker) cluster and a Helm chart for FastAPI, "
+        "PostgreSQL and Redis.\n",
+        encoding="utf-8",
+    )
+    text = "Platform engineer. Terraform, Helm, LocalStack and Kubernetes."
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    assert by_req["Helm"] == "covered"
+    assert by_req["LocalStack"] == "covered"
+    # A lab is not production Terraform or Kubernetes; the gaps stay.
+    assert by_req["Terraform"] == "gap"
+    assert by_req["Kubernetes"] == "gap"
