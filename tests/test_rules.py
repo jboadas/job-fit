@@ -248,3 +248,12 @@ def test_pgvector_sqlalchemy_alembic_and_hybrid_search_are_requirements():
     assert {"pgvector", "SQLAlchemy", "Alembic", "hybrid search"} <= set(
         rules.detect_requirements(text)
     )
+
+
+def test_hybrid_search_is_not_an_onsite_blocker():
+    english = "Build hybrid search and hybrid retrieval with Reciprocal Rank Fusion."
+    spanish = "Búsqueda híbrida con pgvector y recuperación híbrida."
+    onsite = "This is a hybrid role: three days onsite in Madrid."
+    assert "hybrid_or_onsite" not in {b.name for b in rules.find_blockers(english)}
+    assert "hybrid_or_onsite" not in {b.name for b in rules.find_blockers(spanish)}
+    assert "hybrid_or_onsite" in {b.name for b in rules.find_blockers(onsite)}

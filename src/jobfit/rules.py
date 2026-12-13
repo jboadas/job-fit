@@ -170,8 +170,11 @@ BLOCKERS: list[tuple[str, re.Pattern[str]]] = [
     (
         "hybrid_or_onsite",
         re.compile(
-            r"\b(hybrid(?! cloud)|on-?site|in-?office|relocat\w*|"
-            r"h[ií]brid[oa]s?|trabajo presencial|modalidad presencial|100% presencial|"
+            r"\b(hybrid(?!\s+(?:cloud|search|retrieval|rank|fusion|b[uú]squeda|recuperaci[oó]n))|"
+            r"on-?site|in-?office|relocat\w*|"
+            r"(?<!b[uú]squeda )(?<!b[uú]squedas )(?<!recuperaci[oó]n )"
+            r"h[ií]brid[oa]s?(?!\s+(?:search|retrieval|rank|fusion))|"
+            r"trabajo presencial|modalidad presencial|100% presencial|"
             r"asistencia (?:a|en) oficina|oficina y home office|"
             r"\d+\s+d[ií]as? (?:a la semana )?(?:en oficina|presencial(?:es)?)|"
             r"relocalizaci[oó]n|reubicaci[oó]n|"
