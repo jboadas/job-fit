@@ -198,3 +198,24 @@ def test_portfolio_lab_evidence_covers_helm_but_keeps_terraform_gap(tmp_path):
     # A lab is not production Terraform or Kubernetes; the gaps stay.
     assert by_req["Terraform"] == "gap"
     assert by_req["Kubernetes"] == "gap"
+
+
+def test_portfolio_lab_evidence_covers_frontend_tooling_but_keeps_react_gap(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Portfolio evidence (labs, not production)\n\n"
+        "- retrieval-console: React 19 + TypeScript + Vite console; "
+        "Tailwind CSS, TanStack Query, Playwright E2E and Zod contracts.\n",
+        encoding="utf-8",
+    )
+    text = "Frontend engineer. React, TypeScript, Vite, Tailwind, TanStack Query and Playwright."
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    # A frontend lab does not turn React/TypeScript into production experience.
+    assert by_req["React"] == "gap"
+    assert by_req["TypeScript"] == "gap"
+    assert by_req["Vite"] == "covered"
+    assert by_req["Tailwind CSS"] == "covered"
+    assert by_req["TanStack Query"] == "covered"
+    assert by_req["Playwright"] == "covered"

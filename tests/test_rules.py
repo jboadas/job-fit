@@ -271,3 +271,10 @@ def test_helm_and_localstack_are_recognized_requirements():
     assert {"Terraform", "Helm", "LocalStack", "Kubernetes"} <= set(
         rules.detect_requirements(text)
     )
+
+
+def test_frontend_requirements_are_recognized():
+    text = "React, TypeScript, Vite, Tailwind CSS, TanStack Query and Playwright."
+    assert {"React", "TypeScript", "Vite", "Tailwind CSS", "TanStack Query", "Playwright"} <= set(
+        rules.detect_requirements(text)
+    )
