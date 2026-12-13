@@ -123,3 +123,19 @@ def test_spanish_jobs_score_apply_maybe_and_blocked():
     assert cons_res.verdict == "SKIP" and cons_res.score == 0
 
 
+def test_portfolio_lab_evidence_covers_rabbitmq_and_testcontainers(tmp_path):
+    profile = tmp_path / "profile"
+    profile.mkdir()
+    (profile / "profile.md").write_text(
+        "## Portfolio evidence (labs, not production)\n\n"
+        "- async-ingest-workers: FastAPI + RabbitMQ with aio-pika, retries, "
+        "DLQ and idempotency; integration tests with Testcontainers.\n",
+        encoding="utf-8",
+    )
+    text = "Senior Python engineer. RabbitMQ with aio-pika and Testcontainers."
+    result = score_text(text, load_corpus(profile))
+    by_req = {item.requirement: item.status for item in result.evidence}
+    assert by_req["RabbitMQ"] == "covered"
+    assert by_req["Testcontainers"] == "covered"
+
+

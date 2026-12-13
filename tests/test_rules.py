@@ -236,3 +236,8 @@ def test_dotnet_slash_separator_and_cefr_verbal_vs_written_english():
     assert "verbal_english" not in written_only
 
 
+def test_rabbitmq_and_testcontainers_are_recognized_requirements():
+    text = "Senior Python engineer. RabbitMQ with aio-pika and Testcontainers."
+    assert {"RabbitMQ", "Testcontainers"} <= set(rules.detect_requirements(text))
+
+

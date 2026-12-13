@@ -403,6 +403,8 @@ REQUIREMENTS: list[tuple[str, re.Pattern[str]]] = [
     ("S3", re.compile(r"\bs3\b", re.I)),
     ("IAM", re.compile(r"\biam\b", re.I)),
     ("Ansible", re.compile(r"\bansible\b", re.I)),
+    ("RabbitMQ", re.compile(r"\b(rabbitmq|aio[- ]pika)\b", re.I)),
+    ("Testcontainers", re.compile(r"\btestcontainers\b", re.I)),
     ("Kubernetes", re.compile(r"\b(kubernetes|k8s|eks)\b", re.I)),
     ("Terraform", re.compile(r"\bterraform\b", re.I)),
     ("Polars", re.compile(r"\bpolars\b", re.I)),
